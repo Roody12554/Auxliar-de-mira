@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Panel iOS Style</title>
+<style>
+  :root { --w: 375px; --h: 812px; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; background: #000; overflow: hidden; color: #fff; }
+  canvas{ position: fixed; inset:0; pointer-events:none; z-index:-1; }
+  .panel{ position: relative; margin: 25px auto; width: 90%; max-width: 370px; background: rgba(0,0,0,0.55); border-radius: 40px; padding: 20px; backdrop-filter: blur(12px); box-shadow: 0 0 35px rgba(255,0,0,0.25); animation: fadeIn .5s; z-index:50; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(20px)} to{opacity:1; transform:translateY(0)} }
+  .tabs{ display:flex; justify-content:space-between; margin-bottom:15px; }
+  .tab{ color:#aaa; padding:8px 10px; cursor:pointer; font-size:18px; transition:.25s; }
+  .tab.active{ color:#fff; border-bottom:2px solid red; }
+  .section{ display:none; animation:slide .35s; }
+  .section.active{ display:block; }
+  @keyframes slide { from{opacity:0; transform:translateX(20px)} to{opacity:1; transform:translateX(0)} }
+  .switch{ position:relative; width:55px; height:30px; background:#fff; border-radius:50px; cursor:pointer; transition:.25s; }
+  .switch::after{ content:''; position:absolute; width:26px; height:26px; background:#fff; border-radius:50%; top:2px; left:2px; transition:.25s; box-shadow:0 0 6px #0008; }
+  .switch.active{ background:red; }
+  .switch.active::after{ left:27px; }
+  .row{ display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #222; color:white; font-size:17px; }
+  input[type=range]{ width:100%; }
+  .inject{ margin-top:20px; background:red; color:white; padding:15px; border-radius:16px; text-align:center; font-size:19px; cursor:pointer; box-shadow:0 0 18px red; }
+  #fovNum{ display:inline-block; width:40px; text-align:center; font-weight:bold; transition:.15s; }
+  #loginPanel{ position:fixed; inset:0; display:flex; justify-content:center; align-items:center; background:rgba(0,0,0,0.7); z-index:100; }
+  .loginCard{ width:90%; max-width:360px; background:rgba(0,0,0,0.6); padding:24px; border-radius:24px; text-align:center; backdrop-filter:blur(8px); box-shadow:0 6px 30px rgba(0,0,0,0.6); color:white; }
+  .loginCard input{ width:100%; padding:12px; margin:8px 0; border-radius:10px; border:none; font-size:16px; text-align:center; }
+  .loginCard button{ width:100%; padding:12px; margin-top:12px; border-radius:12px; border:none; background:red; color:white; font-size:16px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<canvas id="rainCanvas"></canvas>
+<canvas id="snowCanvas"></canvas>
+<canvas id="textCanvas"></canvas>
+
+<div id="loginPanel">
+  <div class="loginCard">
+    <h2>AUXILIO☠️</h2>
+    <input id="userInput" placeholder="Usuario" />
+    <input id="passInput" type="password" placeholder="Contraseña" />
+    <button id="loginBtn">Entrar</button>
+  </div>
+</div>
+
+<div class="panel" id="mainPanel" style="display:none;">
+  <div class="tabs">
+    <div class="tab active" data-tab="mira">㊙</div>
+    <div class="tab" data-tab="config">⚙️</div>
+    <div class="tab" data-tab="info">ℹ🔞</div>
+  </div>
+
+  <div class="section active" id="mira">
+    <div class="row">Aimbot legit <div class="switch"></div></div>
+    <div class="row">Headtrick <div class="switch"></div></div>
+    <div class="row">FOV <span id="fovNum">0</span><input id="fovRange" type="range" min="0" max="200" value="0"></div>
+  </div>
+
+  <div class="section" id="config">
+    <div class="row">Aim new <div class="switch"></div></div>
+    <div class="row">Aim scope <div class="switch"></div></div>
+    <div class="row">No recoil <div class="switch"></div></div>
+  </div>
+
+  <div class="section" id="info">
+    <div class="row" style="border-bottom:none; text-align:center; width:100%; justify-content:center; font-size:20px;">Sígueme en TikTok <br><b>@Lpxx.42</b></div>
+  </div>
+
+  <div class="inject" id="injectBtn">Injectar Funciones</div>
+</div>
+
+<audio id="clickSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_7f3dbfc1c3.mp3?filename=ui-click-110624.mp3" preload="auto"></audio>
+
+<script>
+// Canvas fixing
+function fixCanvasSize(c){
+  const dpr = window.devicePixelRatio || 1;
+  c.width = innerWidth * dpr;
+  c.height = innerHeight * dpr;
+  c.getContext('2d').scale(dpr, dpr);
+}
+const rainCanvas = document.getElementById('rainCanvas');
+const snowCanvas = document.getElementById('snowCanvas');
+const textCanvas = document.getElementById('textCanvas');
+function resizeAll(){ fixCanvasSize(rainCanvas); fixCanvasSize(snowCanvas); fixCanvasSize(textCanvas); }
+window.addEventListener('resize', resizeAll);
+resizeAll();
+
+// Login
+const loginPanel=document.getElementById('loginPanel');
+const mainPanel=document.getElementById('mainPanel');
+document.getElementById('loginBtn').addEventListener('click',()=>{
+  const u=document.getElementById('userInput').value;
+  const p=document.getElementById('passInput').value;
+  if(u==="Lpxx"&&p==="Lpxx1212"){ loginPanel.style.display="none"; mainPanel.style.display="block"; }
+  else alert("Usuario o contraseña incorrectos");
+});
+
+// Tabs
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(a=>a.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(t.dataset.tab).classList.add('active');
+  });
+});
+
+// Switches
+document.querySelectorAll('.switch').forEach(s=>s.addEventListener('click',()=>s.classList.toggle('active')));
+
+// FOV
+const fovRange=document.getElementById('fovRange');
+const fovNum=document.getElementById('fovNum');
+fovRange.addEventListener('input',()=>fovNum.innerText=fovRange.value);
+
+// Rain FX
+const rainCtx=rainCanvas.getContext('2d');
+let drops=[];
+for(let i=0;i<150;i++) drops.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,l:Math.random()*2+1,ys:Math.random()*4+4});
+function rainFx(){
+  rainCtx.clearRect(0,0,innerWidth,innerHeight);
+  rainCtx.strokeStyle="rgba(255,255,255,0.1)";
+  drops.forEach(d=>{
+    rainCtx.beginPath(); rainCtx.moveTo(d.x,d.y); rainCtx.lineTo(d.x,d.y+d.l); rainCtx.stroke();
+    d.y+=d.ys; if(d.y>innerHeight){ d.y=-20; d.x=Math.random()*innerWidth; }
+  });
+  requestAnimationFrame(rainFx);
+}
+rainFx();
+
+// Snow FX
+const snowCtx=snowCanvas.getContext('2d');
+let flakes=[];
+for(let i=0;i<120;i++) flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*3+1,ys:Math.random()*1+0.5,xs:Math.random()*0.6-0.3});
+function snowFx(){
+  snowCtx.clearRect(0,0,innerWidth,innerHeight);
+  flakes.forEach(f=>{
+    snowCtx.beginPath(); snowCtx.arc(f.x,f.y,f.r,0,Math.PI*2); snowCtx.fillStyle="white"; snowCtx.fill();
+    f.y+=f.ys; f.x+=f.xs;
+    if(f.y>innerHeight){ f.y=-10; f.x=Math.random()*innerWidth; }
+  });
+  requestAnimationFrame(snowFx);
+}
+snowFx();
+
+// Text FX
+const txtCtx=textCanvas.getContext('2d');
+let letters="FELIZ NAVIDAD".split("").map(c=>({c,x:Math.random()*innerWidth,y:Math.random()*-500,size:Math.random()*18+22,speed:Math.random()*1.5+0.5}));
+function textFx(){
+  txtCtx.clearRect(0,0,innerWidth,innerHeight);
+  letters.forEach(l=>{
+    txtCtx.font=l.size+"px sans-serif";
+    txtCtx.fillStyle="white";
+    txtCtx.fillText(l.c,l.x,l.y);
+    l.y+=l.speed;
+    if(l.y>innerHeight){ l.y=-50; l.x=Math.random()*innerWidth; }
+  });
+  requestAnimationFrame(textFx);
+}
+textFx();
+
+// Open Free Fire
+function abrirFreeFire(){
+  const clickSound=document.getElementById('clickSound');
+  clickSound.play().catch(()=>{});
+  setTimeout(()=>{
+    if(!confirm("¿Abrir Free Fire?")) return;
+    window.location.href="freefire://";
+    setTimeout(()=>window.location.href="freefiremax://",900);
+    setTimeout(()=>{
+      if(/android/i.test(navigator.userAgent)) window.location.href="https://play.google.com/store/apps/details?id=com.dts.freefireth";
+      else window.location.href="https://apps.apple.com/app/id1300146617";
+    },2000);
+  },300);
+}
+document.getElementById('injectBtn').addEventListener('click',abrirFreeFire);
+</script>
+</body>
+</html>
